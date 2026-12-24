@@ -8,7 +8,7 @@ You hear the word sixteen times, choose what each one meant, and then the whole 
 
 ## How the voices are made
 
-Every "achha" is made by Sarvam's latest TTS model, by two voices. For each of eight meanings there are more than sixteen recipes (`scripts/recipes.json`): a mood tag, a laugh, sigh or sob, spelling, speed and pitch, and often a sentence before the word that puts the voice into the feeling and is cut off afterwards.
+Every "achha" is made by Sarvam's latest TTS model, by two voices. For each of eight meanings there are sixteen or more recipes (`scripts/recipes.json`): a mood tag, a laugh, sigh or sob, spelling, speed and pitch, and often a sentence before the word that puts the voice into the feeling and is cut off afterwards.
 
 1. `scripts/takes.mjs` makes the takes.
 2. `scripts/measure.py` cuts them down to the word and measures length, pitch, melody and loudness.
