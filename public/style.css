@@ -75,5 +75,6 @@ header { display: flex; align-items: center; gap: 12px; min-height: 28px; }
 #list .no { opacity: .92; font-size: 15px; }
 #list small { font-size: 14px; }
 
-@media (max-height: 700px) { #word { min-height: 130px; } .say { gap: 10px; } #choices button { min-height: 52px; padding: 7px 14px 5px; } #choices { gap: 7px; } #where { margin-top: 8px; } }
+@media (max-height: 780px) { .chat p:nth-child(n+4) { display: none; } .chat p:nth-child(2) { font-weight: 800; } .say { gap: 12px; } .note { font-size: 12.500px; } }
+@media (max-height: 700px) { .page { padding-top: 10px; padding-bottom: 10px; } .say h1 { font-size: 27px; } .say h1 small { font-size: 17px; } .chat { gap: 5px; padding-bottom: 8px; } #word { min-height: 112px; } .say { gap: 10px; } #choices button { min-height: 52px; padding: 7px 14px 5px; } #choices { gap: 7px; } #where { margin-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, body { animation: none !important; transition: none !important; } }

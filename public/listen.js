@@ -6,9 +6,9 @@ const other = { tara: 'kabir', kabir: 'tara' }, clip = (i) => '/clips/' + (i + 1
 
 // One audio element for everything: after the first tap a phone lets it play by itself.
 const sound = new Audio(); let turn = 0;
-function play(i) {
-  const my = ++turn; $('word').classList.remove('wait'); $('word').classList.add('on'); sound.src = clip(i); sound.currentTime = 0;
-  return new Promise((done) => { const end = () => { if (my === turn) $('word').classList.remove('on'); done(); }; sound.onended = sound.onerror = end; sound.play().catch(end); });
+function play(i, started = () => {}) {
+  const my = ++turn; $('word').classList.remove('wait'); $('word').classList.add('on'); sound.src = clip(i);
+  return new Promise((done) => { const end = () => { if (my === turn) $('word').classList.remove('on'); done(); }; sound.onended = sound.onerror = end; sound.play().then(started, end); });
 }
 
 // The first go on a phone counts; a later one is marked.
@@ -34,7 +34,7 @@ const card = (m) => el('button', {}, ...two(MEANINGS[m]));
 
 function ask(i) {
   const s = scene(i), order = [s.one, ...s.or].map((m) => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); let plays = 0, first = 0;
-  const hear = () => { plays++; first ||= performance.now(); $('choices').classList.remove('off'); return play(i); };
+  const hear = () => play(i, () => { if (beats.length > i) return; plays++; first ||= performance.now(); $('choices').classList.remove('off'); }); // no choice before it was really heard
   $('choices').classList.add('off'); $('word').onclick = hear;
   return new Promise((done) => {
     $('choices').replaceChildren(...order.map((m) => { const c = card(m); c.onclick = () => { if (!plays || beats.length > i) return; beats.push({ n: i + 1, got: m, plays, ms: Math.round(performance.now() - first) }); $('choices').classList.add('off'); c.classList.add('mine'); setTimeout(done, 450); }; return c; }));
@@ -44,7 +44,7 @@ function ask(i) {
 
 $('beads').append(...STORY.map(() => el('li')));
 $('go').onclick = async () => {
-  sound.src = clip(0); sound.muted = true; sound.play().then(() => { if (sound.muted) sound.pause(); }).catch(() => {}).finally(() => { sound.muted = false; }); // unlocks the sound inside the tap
+  sound.src = '/clips/0.mp3'; sound.play().catch(() => {}); // a moment of silence inside the tap: from here on a phone lets the clips start by themselves
   try { localStorage.setItem('achha', id); } catch {}
   show('play');
   for (let i = 0; i < STORY.length; i++) { await ask(i); if (i % 5 === 4) save(); }
