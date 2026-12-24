@@ -23,16 +23,37 @@ The fresh ones are made by `api/act.js` with the recipes that worked best in tho
 
 ## Do people hear it?
 
-That is tested before the game is built. The rule was written down before the first listener: [RULE.md](RULE.md). The answers of the listeners are stored without a name, and the result will stand here.
+That is tested before the game is built. The rule was written down before the first listener: [RULE.md](RULE.md). The answers of the listeners are stored without a name, and the result will stand here. A friend's guess on an "achha" that was sent counts only in the chart, not in this test.
 
-## Run it
+## Set it up
+
+You need Node.js 22. The story runs without any key:
 
 ```
+git clone https://github.com/itssaharsh/achha && cd achha
 npm install
-npm run dev     # http://localhost:3000, with your .env the live voice works too
-npm test
+npm run dev     # http://localhost:3000
 ```
 
-To make your own takes, put `SARVAM_API_KEY`, `TTS_MODEL`, `VOICE_A` and `VOICE_D` into `.env`.
+For the live voice, copy `.env.example` to `.env` and fill it in: `SARVAM_API_KEY` from Sarvam's dashboard, the id of the TTS model, and the ids of a woman's voice (`VOICE_A`, Tara) and a man's voice (`VOICE_D`, Kabir). They stay on the server. At home the answers and the sent takes are kept in `takes/store`.
+
+To put it online on Vercel (the free plan is enough):
+
+1. `npx vercel link`, then `npx vercel blob create-store achha --access private` and connect the store to the project.
+2. Add the four values of `.env` with `npx vercel env add NAME --environment production --sensitive`.
+3. `npx vercel deploy --prod`.
+
+The free store takes 2,000 uploads and lists a month. Each finished play writes once, and the server stops by itself at 1,800. If the store is full or does not answer, the story, the live voice and the friend's link go on, and only the chart stands still.
+
+## Tests
+
+```
+npm test                                              # rules, counting, limits, cutting
+node test/off.mjs                                     # plays everything with the store switched off
+node test/look.mjs http://localhost:3000 <folder>     # the story on a phone screen, from the first tap to the end
+node test/desk.mjs http://localhost:3000 <folder>     # the live voice and the friend's link; makes five takes
+```
+
+They use the installed Chrome. With `ENGINE=webkit` they use Safari's engine (`npx playwright-core install --with-deps webkit`). `look.mjs` also checks that one tap starts the sound and that two never sound at once.
 
 An AI coding agent wrote most of the code. The font is Anek Devanagari (SIL Open Font License).

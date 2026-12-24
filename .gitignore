@@ -5,3 +5,4 @@ node_modules
 takes
 __pycache__
 .env*
+!.env.example

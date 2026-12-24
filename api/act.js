@@ -18,8 +18,9 @@ async function act(who, one) {
 export async function POST(req) {
   const text = await req.text(); let b = null; try { b = text.length < 300 ? JSON.parse(text) : null; } catch {}
   if (real(b?.keep)) {
-    const t = await cache.get(b.keep).catch(() => null); if (!t) return no(404, 'gone'); if (!await mayWrite(req)) return no(429, 'day');
-    await keep('sent/' + b.keep + '.json', t); return new Response(null, { status: 204 });
+    const t = await cache.get(b.keep).catch(() => null); if (!t) return no(404, 'gone');
+    await cache.set(b.keep, t, { ttl: 30 * 86400, name: 'sent' }).catch(() => {}); if (await mayWrite(req, b.keep)) await keep('sent/' + b.keep + '.json', t); // the cache alone carries the link if the store is shut
+    return new Response(null, { status: 204 });
   }
   if (!Object.hasOwn(NAMES, b?.who ?? '') || !Object.hasOwn(MOODS, b?.one ?? '') || !/^[a-z0-9]{16}$/.test(b.id ?? '')) return no(400, 'what');
   const { over, left } = await mayAct(req, b.id); if (over >= 0) return no(429, over ? 'day' : 'you');
@@ -31,6 +32,6 @@ export async function POST(req) {
 
 export async function GET(req) {
   const a = new URL(req.url).searchParams.get('a'); if (!real(a)) return no(400, 'what');
-  const t = await cache.get(a).catch(() => null) ?? await read('sent/' + a + '.json').catch(() => null); if (!t) return no(404, 'gone');
+  const t = await cache.get(a).catch(() => null) ?? await read('sent/' + a + '.json'); if (!t) return no(404, 'gone');
   return Response.json({ wav: t.wav, shape: t.shape }, { headers: { 'cache-control': 'public, s-maxage=86400, max-age=3600' } });
 }

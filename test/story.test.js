@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 import { STORY, MEANINGS } from '../public/story.js';
 import { clean, name, tally } from '../lib/answers.js';
 import { take } from '../lib/take.js';
-import { spend } from '../lib/limits.js';
+import { spend, mayWrite } from '../lib/limits.js';
+import { room } from '../lib/store.js';
 import { MOODS } from '../lib/moods.js';
 import { passes } from '../lib/rule.js';
 
@@ -44,3 +45,10 @@ test('a limit holds, also for a burst', async () => {
   const got = await Promise.all(Array.from({ length: 9 }, () => spend('test', [['me', 3], ['all', 100]]))); assert.equal(got.filter((g) => g.over < 0).length, 3); assert.equal((await spend('test', [['you', 3], ['all', 4]])).over, -1); assert.equal((await spend('test', [['you', 3], ['all', 4]])).over, 1);
 });
 test('every meaning can be acted', () => assert.deepEqual(Object.keys(MOODS).sort(), Object.keys(MEANINGS).sort()));
+test('the store stops by itself at 1,800 uploads in 30 days', () => {
+  const now = Date.now(), files = (n, days) => Array.from({ length: n }, (_, i) => ['heard/' + i, now - days * 86400e3]);
+  assert.ok(room(files(1799, 1), now)); assert.ok(!room(files(1800, 1), now)); assert.ok(room([...files(1799, 29), ...files(500, 31)], now));
+});
+test('one play is written once', async () => {
+  const req = new Request('http://x', { headers: { 'x-forwarded-for': '9' } }); assert.equal(await mayWrite(req, 'play'), true); assert.equal(await mayWrite(req, 'play'), false); assert.equal(await mayWrite(req, 'other'), true);
+});

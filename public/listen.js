@@ -12,6 +12,8 @@ function play(t, started = () => {}, word = null) {
   return new Promise((done) => { const end = () => { if (my === turn) $('word').classList.remove('on'); done(); }; sound.onended = sound.onerror = end; sound.play().then(started, end); });
 }
 
+const hush = () => { turn++; sound.pause(); still(); $('word').classList.remove('on'); };
+
 // The word acts what the voice does: loud is heavy and tall, high rises, a long sound grows wide.
 let shapes = []; fetch('/shapes.json').then((r) => r.json()).then((s) => { shapes = s; }).catch(() => {}); // without it the letters stay still
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), still = () => { for (const b of [$('word'), $('hear')]) b.querySelector('b').removeAttribute('style'); };
@@ -27,20 +29,17 @@ function act([loud, high] = [], letters, my) {
 }
 
 const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => abc[x % 36]).join('');
-const beats = []; let saved = 0;
+const beats = [];
 // Each "achha" has a short name for its link, so that the link does not give the meaning away. After a dash stands the name of a fresh take.
 const LINKS = 'k7m2 r4tz x9qa p3wd h8vn c5yb j2kf z6rs n4ge t7xc w3hp b9ju f5da y8mk g2nv q6et'.split(' '), asked = new URLSearchParams(location.search), [code, freshName] = (asked.get('a') ?? '').split('-'), sent = STORY[LINKS.indexOf(code)];
 const take = ({ wav, shape }) => ({ src: URL.createObjectURL(new Blob([Uint8Array.from(atob(wav), (c) => c.charCodeAt(0))], { type: 'audio/wav' })), shape });
-const gift = sent && freshName ? fetch('/api/act?a=' + encodeURIComponent(freshName)).then((r) => r.json()).then(take).catch(() => null) : null; // if it is gone, the clip of the story says the same
+const gift = sent && freshName ? fetch('/api/act?a=' + encodeURIComponent(freshName)).then((r) => (r.ok ? r.json() : Promise.reject())).then(take).catch(() => null) : null; // if it is gone, the clip of the story says the same
 // Only a first hearing counts: the first go on a phone, and each "achha" somebody sent.
 const mark = (k) => { try { const had = localStorage.getItem(k); localStorage.setItem(k, id); return had; } catch { return null; } };
 let known = asked.has('ours');
 const line = ([hi, en]) => [hi + ' ', el('small', { textContent: en, lang: 'en' })], ASK = line(['यहाँ ‘अच्छा’ का मतलब?', 'What did this one mean?']);
-async function save(tries = 1) {
-  if (known || beats.length === saved) return; const n = beats.length, body = JSON.stringify({ id, sent: !!sent, beats });
-  for (let k = 0; k < tries; k++) { try { const r = await fetch('/api/answer', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }); if (r.ok) { saved = Math.max(saved, n); return; } } catch {} await sleep(1500 * (k + 1)); }
-}
-addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+// Once for a finished play. If it fails, the game goes on and only the chart misses it.
+const save = async () => { if (known) return; known = true; const send = () => fetch('/api/answer', { method: 'POST', body: JSON.stringify({ id, sent: !!sent, beats }), headers: { 'content-type': 'application/json' }, keepalive: true }); await send().catch(() => sleep(3000).then(send)).catch(() => {}); };
 
 const show = (name) => { for (const p of ['start', 'play', 'end']) $(p).hidden = p !== name; if (name !== 'play') document.body.className = ''; scrollTo(0, 0); };
 function scene(i) {
@@ -65,7 +64,7 @@ function ask(i, t = i) {
       answered = true; beats.push({ n: i + 1, got, plays, ms: Math.round(performance.now() - first) }); const ok = got === s.one;
       cards.forEach((k, n) => { const m = order[n]; k.className = m === s.one ? 'is' : k === c ? 'mine' : ''; k.onclick = () => { cards.forEach((x) => x.classList.toggle('says', x === k)); play(m === s.one ? t : same(s.who, m), undefined, $('word')); }; });
       $('ask').replaceChildren(...line(ok ? ['सही सुना!', 'You heard it right.'] : ['असल में यह था।', 'It was this one.'])); $('word').onclick = () => play(t, undefined, $('word'));
-      $('next').hidden = false; $('next').onclick = done; $('next').focus({ preventScroll: true }); $('word').onclick();
+      $('next').hidden = false; $('next').onclick = () => { hush(); done(); }; $('next').focus({ preventScroll: true }); $('word').onclick();
     };
     sleep(1300).then(() => { if (!plays && !answered) hear(); });
   });
@@ -77,20 +76,20 @@ $('go').onclick = async () => {
   if (mark(sent ? 'achha ' + asked.get('a') : 'achha')) known = true;
   if (sent) {
     const i = STORY.indexOf(sent), t = await Promise.race([gift, sleep(4000)]) ?? i; if (t === i) { try { if (localStorage.getItem('achha')) known = true; } catch {} } // this clip was in the story
-    show('play'); $('count').hidden = $('beads').hidden = true; await ask(i, t); await Promise.race([save(2), sleep(1500)]); return location.assign('/');
+    show('play'); $('count').hidden = $('beads').hidden = true; await ask(i, t); await Promise.race([save(), sleep(1500)]); return location.assign('/');
   }
   show('play'); for (let i = 0; i < STORY.length; i++) await ask(i);
-  turn++; sound.pause(); save(4); end();
+  end(save());
 };
 
 const PLAY = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 0l15 9L2 18z"/></svg>';
-function end() {
+function end(saved) {
   const right = beats.filter((b) => STORY[b.n - 1].one === b.got).length;
   $('score').replaceChildren(el('b', {}, String(right), el('span', { textContent: ' / ' + STORY.length })), 'इतने ‘अच्छा’ तुमने वैसे ही सुने, जैसे कहे गए।', el('small', { textContent: 'You heard this many the way they were meant.', lang: 'en' }));
   $('list').replaceChildren(...STORY.map((s, i) => { const b = beats[i], ok = b.got === s.one, text = el('span', {}, s.line[0], el('small', { textContent: s.line[1], lang: 'en' }), el('em', { textContent: 'अच्छा = ' + MEANINGS[s.one][0] }), el('small', { textContent: MEANINGS[s.one][1], lang: 'en' }));
     if (!ok) text.append(el('span', { className: 'no', textContent: 'तुमने सुना: ' + MEANINGS[b.got][0] }));
     const row = el('button', { className: s.who, onclick: () => play(i) }); row.innerHTML = PLAY; row.append(text); return el('li', {}, row); }));
-  show('end'); fetch('/api/heard').then((r) => r.json()).then(crowd).catch(() => {});
+  show('end'); Promise.race([saved, sleep(2500)]).then(() => fetch('/api/heard')).then((r) => r.json()).then(crowd).catch(() => {});
 }
 
 // What people heard: each bar is everybody who heard this voice say it, the coloured part is those who heard it as it was meant.
@@ -111,7 +110,7 @@ $('film').onclick = async () => {
   for (let i = 0; i < STORY.length && my === film; i++) { const s = scene(i), c = card(s.one); c.className = 'is new'; c.disabled = true; $('choices').replaceChildren(); $('word').onclick = null; await sleep(1500); if (my !== film) return; await play(i, undefined, $('word')); if (my !== film) return; $('choices').classList.remove('off'); $('choices').replaceChildren(c); await sleep(i === STORY.length - 1 ? 2500 : 1300); }
   if (my === film) $('leave').onclick();
 };
-$('leave').onclick = () => { film++; turn++; sound.pause(); $('leave').hidden = true; $('count').hidden = $('ask').parentElement.hidden = false; show('end'); };
+$('leave').onclick = () => { film++; hush(); $('leave').hidden = true; $('count').hidden = $('ask').parentElement.hidden = false; show('end'); };
 
 // The player directs: the voice acts a fresh "achha" for the chosen meaning, and a friend has to guess it.
 const HOW = { start: ['चुनो, कैसे कहना है।', 'Choose how it should be said.'], tara: ['तारा तैयार हो रही है…', 'Tara is getting ready…'], kabir: ['कबीर तैयार हो रहा है…', 'Kabir is getting ready…'], fresh: ['अभी-अभी बना, सिर्फ़ तुम्हारे लिए।', 'Made just now, only for you.'],
