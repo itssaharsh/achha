@@ -10,5 +10,7 @@ for i, w in enumerate(who):
         f = p.get_value_at_time((k + .5) * .025)
         if f == f: last = float(np.clip(np.log(f / lo) / np.log(hi / lo), 0, 1))
         high.append(last)
+    h = parselmouth.Sound(x, 24000).to_harmonicity_cc(0.01).values[0]; h = h[h > -100]
+    if h.mean() < 4 and loud.max() < .95: loud = loud * .45  # a whisper has no tone: its letters stay thin
     high = np.convolve(np.pad(high, 2, 'edge'), np.ones(5) / 5, 'valid'); out.append([[int(round(v * 99)) for v in loud], [int(round(v * 99)) for v in high]])
-json.dump(out, open(D + '/shapes.json', 'w'), separators=(',', ':')); print(len(out), 'clips', os.path.getsize(D + '/shapes.json'), 'bytes')
+json.dump(out, open(D + '/shapes.json', 'w'), separators=(',', ':')); print([round(max(o[0])) for o in out], len(out), 'clips', os.path.getsize(D + '/shapes.json'), 'bytes')

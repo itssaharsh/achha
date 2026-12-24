@@ -9,6 +9,7 @@ for (let i = 1; i <= 16; i++) {
   await p.waitForFunction((i) => document.querySelector('#count').textContent.startsWith(i + ' /') && !document.querySelector('#choices').classList.contains('off'), i, { timeout: 15000 });
   await p.waitForTimeout(350); await check('beat ' + i); if ([1, 2, 7, 14].includes(i)) await p.screenshot({ path: dir + '/beat' + i + '-' + w + '.png' });
   await p.click('#choices button');
+  if (await p.$('#next')) { await p.waitForSelector('#next:not([hidden])'); await p.waitForTimeout([2, 7, 14].includes(i) ? 1100 : 250); await check('told ' + i); if ([1, 2, 7, 14].includes(i)) await p.screenshot({ path: dir + '/told' + i + '-' + w + '.png' }); await p.click('#next'); }
 }
 await p.waitForSelector('#end:not([hidden])'); await p.waitForTimeout(800); await check('end'); await p.screenshot({ path: dir + '/end-' + w + '.png' }); console.log(await p.textContent('#score'));
 await p.click('#film'); await p.waitForTimeout(4300); await check('film'); await p.screenshot({ path: dir + '/film-' + w + '.png' }); await p.click('#leave');

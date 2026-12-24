@@ -5,7 +5,7 @@ import { STORY, MEANINGS } from '../public/story.js';
 const all = []; let cursor;
 do { const page = await list({ prefix: 'round1/', cursor }); cursor = page.cursor; for (const b of page.blobs) { const r = await get(b.pathname, { access: 'private', useCache: false }); all.push(JSON.parse(await new Response(r.stream).text())); } } while (cursor);
 if (process.argv[2]) { mkdirSync(process.argv[2], { recursive: true }); for (const a of all) writeFileSync(process.argv[2] + '/' + a.id + '.json', JSON.stringify(a)); }
-const people = all.filter((a) => !a.again && !a.ours);
+const people = all.filter((a) => !a.again && !a.ours && !a.sent);
 console.log(all.length, 'saved |', people.length, 'listeners count,', people.filter((a) => a.beats.length === STORY.length).length, 'heard all | left out: ours', all.filter((a) => a.ours).length, 'second go', all.filter((a) => a.again && !a.ours).length);
 let passed = 0;
 for (const m of Object.keys(MEANINGS)) {

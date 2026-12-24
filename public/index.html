@@ -41,7 +41,7 @@
   <p id="where"></p>
   <div id="line" class="bubble" aria-live="polite"></div>
   <button id="word"><span class="who"></span><b>अच्छा</b><span class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg><span>फिर से सुनो <small lang="en">Hear it again</small></span></span></button>
-  <p id="ask">यहाँ ‘अच्छा’ का मतलब? <small lang="en">What did this one mean?</small></p>
+  <div class="row"><p id="ask" aria-live="polite"></p><button id="next" hidden>आगे <small lang="en">Next</small><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 3l6 6-6 6"/></svg></button></div>
   <div id="choices"></div>
 </main>
 
@@ -49,8 +49,15 @@
   <h1 id="score"></h1>
   <div class="acts">
     <button id="film" class="big">पूरी कहानी एक साथ सुनो <small lang="en">Play the whole story</small></button>
-    <button id="send" class="big two">दोस्त को भेजो <small lang="en">Send to a friend</small></button>
+    <button id="story" class="big two">कहानी भेजो <small lang="en">Send the story</small></button>
   </div>
+  <section id="desk">
+    <h2>अपना ‘अच्छा’ भेजो <small lang="en">Send your own “achha”</small></h2>
+    <p>आवाज़ और मतलब चुनो। दोस्त को सिर्फ़ ‘अच्छा’ सुनाई देगा। <small lang="en">Choose a voice and a meaning. Your friend only hears “achha” and has to guess.</small></p>
+    <div id="voices" role="group" aria-label="आवाज़"></div>
+    <div id="moods" role="group" aria-label="मतलब"></div>
+    <button id="send" class="big" disabled>दोस्त को भेजो <small lang="en">Send to a friend</small></button>
+  </section>
   <h2>तुमने क्या सुना <small lang="en">What you heard</small></h2>
   <ol id="list"></ol>
 </main>

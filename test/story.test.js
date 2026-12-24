@@ -15,7 +15,7 @@ test('three different choices, and never two that sound alike', () => {
 });
 const good = { id: 'abcdefgh12345678', beats: [{ n: 1, got: 'doubt', plays: 1, ms: 900 }] };
 test('a real answer passes, and only known fields stay', () => {
-  assert.deepEqual(clean({ ...good, name: 'x' }), { id: good.id, round: 1, again: false, ours: false, beats: good.beats });
+  assert.deepEqual(clean({ ...good, name: 'x' }), { id: good.id, round: 1, again: false, ours: false, sent: false, beats: good.beats });
 });
 test('nonsense is refused', () => {
   for (const b of [null, {}, { ...good, id: '../x' }, { ...good, beats: [] }, { ...good, beats: [good.beats[0], good.beats[0]] }, { ...good, beats: [{ n: 1, got: 'happy' }] }, { ...good, beats: [{ n: 17, got: 'happy' }] }]) assert.equal(clean(b), null);
