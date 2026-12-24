@@ -1,0 +1,25 @@
+// The story: sixteen times one word. who: who says "achha". line: what the other one says just before. one: what it means; or: two other meanings.
+export const MEANINGS = {
+  happy: ['मज़ा आ गया!', 'I’m so happy!'], bored: ['हाँ, सुन लिया। अब बस।', 'Heard it. Enough now.'], doubt: ['सच में? यक़ीन नहीं होता।', 'Really? I don’t believe it.'], angry: ['बहुत ग़ुस्सा आ रहा है!', 'I’m angry!'],
+  hurt: ['दिल दुख गया।', 'That hurts.'], secret: ['धीरे! कोई सुन लेगा।', 'Shh! Someone will hear.'], gotit: ['ओह! अब समझ आया।', 'Oh! Now I get it.'], laugh: ['हँसी रुक ही नहीं रही।', 'I can’t stop laughing.'],
+};
+export const NAMES = { tara: ['तारा', 'Tara'], kabir: ['कबीर', 'Kabir'] };
+const b = (who, where, line, one, ...or) => ({ who, where: where.split(' | '), line: line.split(' | '), one, or });
+export const STORY = [
+  b('tara', 'पहला दिन | Day one', 'मैं कबीर। आपका नया पड़ोसी। | I’m Kabir. Your new neighbour.', 'doubt', 'laugh', 'bored'),
+  b('kabir', 'उसी शाम, सीढ़ियों पर | That evening, on the stairs', 'वो कुत्ता मेरा नहीं है। | That dog isn’t mine.', 'gotit', 'laugh', 'angry'),
+  b('tara', 'अगली सुबह | Next morning', 'मेरे पास तीन अलार्म घड़ियाँ हैं। | I own three alarm clocks.', 'gotit', 'laugh', 'bored'),
+  b('kabir', 'शनिवार | Saturday', 'फ़िल्म चलोगे? चार घंटे की है। | Come to a film? It’s four hours long.', 'happy', 'bored', 'hurt'),
+  b('tara', 'सिनेमा में | At the cinema', 'ये पॉपकॉर्न चार सौ रुपये का है। | This popcorn cost four hundred rupees.', 'secret', 'laugh', 'bored'),
+  b('kabir', 'फ़िल्म के बाद | After the film', 'तुम पूरी फ़िल्म में बोलते रहे। | You talked through the whole film.', 'laugh', 'hurt', 'angry'),
+  b('tara', 'एक महीने बाद | A month later', 'तुम्हारी सोती हुई फ़ोटो दीवार पर लगा दी। | I put the photo of you asleep up on the wall.', 'happy', 'hurt', 'bored'),
+  b('kabir', 'एक रविवार | A Sunday', 'बल्ब मैंने बदल दिया है। | I’ve changed the bulb.', 'doubt', 'laugh', 'bored'),
+  b('kabir', 'दिन में, फ़ोन पर | Daytime, on the phone', 'शाम को जल्दी आ जाना। | Come home early this evening.', 'secret', 'angry', 'bored'),
+  b('tara', 'उसी शाम | That evening', 'आज दफ़्तर में प्रिंटर पर बंदर बैठ गया! | A monkey sat on the office printer today!', 'bored', 'laugh', 'angry'),
+  b('kabir', 'सुबह की चाय | Morning tea', 'कल रात तुम मेरे सपने में आए थे। | You were in my dream last night.', 'bored', 'happy', 'laugh'),
+  b('tara', 'गुरुवार | Thursday', 'अरे, कल तुम्हारा जन्मदिन था? | Oh, was it your birthday yesterday?', 'angry', 'hurt', 'laugh'),
+  b('kabir', 'उसी रात | That night', 'मैंने तुम्हारी पुरानी कविताएँ पढ़ लीं। | I read your old poems.', 'angry', 'laugh', 'hurt'),
+  b('kabir', 'सर्दी आ गई | Winter', 'मुझे पुणे में बहुत बड़ी नौकरी मिल गई! | I got a really big job in Pune!', 'hurt', 'happy', 'angry'),
+  b('tara', 'स्टेशन पर | At the station', 'खिड़की वाली सीट है तुम्हारी। | You’ve got the window seat.', 'hurt', 'happy', 'laugh'),
+  b('tara', 'पुणे, छह महीने बाद | Pune, six months later', 'मैं कबीर। आपका नया पड़ोसी। | I’m Kabir. Your new neighbour.', 'laugh', 'angry', 'doubt'),
+];

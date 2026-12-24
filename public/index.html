@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>अच्छा · एक प्रेम कहानी, एक ही शब्द में</title>
+<meta name="description" content="16 बार ‘अच्छा’ सुनो और चुनो कि मतलब क्या था। दो मिनट, आवाज़ चालू रखो। A love story in one word.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="अच्छा · एक प्रेम कहानी, एक ही शब्द में">
+<meta property="og:description" content="16 बार ‘अच्छा’ सुनो और चुनो कि मतलब क्या था। दो मिनट, आवाज़ चालू रखो।">
+<meta property="og:url" content="https://achha.vercel.app/">
+<meta property="og:image" content="https://achha.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="दो लोगों की बातचीत, हर जवाब में सिर्फ़ ‘अच्छा’">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/hi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="start" class="page">
+  <div class="chat" aria-hidden="true">
+    <p class="t" style="--w:800;--s:125;--z:1.25">अच्छा</p>
+    <p class="k" style="--w:200;--s:75;--z:.9">अच्छा</p>
+    <p class="t" style="--w:300;--s:125;--z:.62">अच्छा</p>
+    <p class="k" style="--w:800;--s:75;--z:1.5">अच्छा</p>
+    <p class="t" style="--w:500;--s:100;--z:.8">अच्छा</p>
+  </div>
+  <div class="say">
+    <h1>एक प्रेम कहानी, एक ही शब्द में <small lang="en">A love story in one word</small></h1>
+    <p>16 बार ‘अच्छा’ सुनो और चुनो कि मतलब क्या था। दो मिनट, आवाज़ चालू रखो। <small lang="en">Hear “achha” 16 times and tap what it meant. Two minutes, sound on.</small></p>
+    <button id="go" class="big">शुरू करो <small lang="en">Start</small></button>
+    <p class="note">जवाब बिना नाम के सहेजे जाते हैं, यह जानने के लिए कि लोग क्या सुनते हैं। आवाज़ें कंप्यूटर की हैं। <small lang="en">Your taps are saved without a name, to learn what people hear. The voices are computer made.</small></p>
+  </div>
+</main>
+
+<main id="play" class="page" hidden>
+  <header><ol id="beads" aria-hidden="true"></ol><p id="count"></p><button id="leave" hidden>बंद करो <small lang="en">Close</small></button></header>
+  <p id="where"></p>
+  <div id="line" class="bubble" aria-live="polite"></div>
+  <button id="word"><span class="who"></span><b>अच्छा</b><span class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg><span>फिर से सुनो <small lang="en">Hear it again</small></span></span></button>
+  <p id="ask">यहाँ ‘अच्छा’ का मतलब? <small lang="en">What did this one mean?</small></p>
+  <div id="choices"></div>
+</main>
+
+<main id="end" class="page" hidden>
+  <h1 id="score"></h1>
+  <div class="acts">
+    <button id="film" class="big">पूरी कहानी एक साथ सुनो <small lang="en">Play the whole story</small></button>
+    <button id="send" class="big two">दोस्त को भेजो <small lang="en">Send to a friend</small></button>
+  </div>
+  <h2>तुमने क्या सुना <small lang="en">What you heard</small></h2>
+  <ol id="list"></ol>
+</main>
+<script type="module" src="/listen.js"></script>
+</body>
+</html>
