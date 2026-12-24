@@ -6,17 +6,17 @@ const other = { tara: 'kabir', kabir: 'tara' }, clip = (i) => '/clips/' + (i + 1
 
 // One audio element for everything: after the first tap a phone lets it play by itself.
 const sound = new Audio(); let turn = 0;
-function play(i, started = () => {}, letters = false) {
-  const my = ++turn; still(); if (letters) act(i, my); $('word').classList.remove('wait'); $('word').classList.add('on'); sound.src = clip(i);
+// t: the number of a saved clip, or a fresh take { src, shape }. word: the button whose letters act it
+function play(t, started = () => {}, word = null) {
+  const my = ++turn, { src, shape } = typeof t === 'number' ? { src: clip(t), shape: shapes[t] } : t; still(); if (word) act(shape, word.querySelector('b'), my); $('word').classList.remove('wait'); $('word').classList.add('on'); sound.src = src;
   return new Promise((done) => { const end = () => { if (my === turn) $('word').classList.remove('on'); done(); }; sound.onended = sound.onerror = end; sound.play().then(started, end); });
 }
 
 // The word acts what the voice does: loud is heavy and tall, high rises, a long sound grows wide.
 let shapes = []; fetch('/shapes.json').then((r) => r.json()).then((s) => { shapes = s; }).catch(() => {}); // without it the letters stay still
-const letters = $('word').querySelector('b'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const still = () => letters.removeAttribute('style');
-function act(i, my) {
-  const [loud, high] = shapes[i] ?? []; if (!loud || calm.matches) return; let l = 0, h = high[0], wide = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), still = () => { for (const b of [$('word'), $('hear')]) b.querySelector('b').removeAttribute('style'); };
+function act([loud, high] = [], letters, my) {
+  if (!loud || calm.matches) return; let l = 0, h = high[0], wide = 0;
   const frame = () => {
     if (my !== turn) return; if (sound.ended) return still();
     const k = Math.min(loud.length - 1, Math.floor(sound.currentTime * 40)); l += (loud[k] - l) * .45; h += (high[k] - h) * .35; wide = loud[k] > 25 ? Math.min(99, wide + 1.6) : Math.max(0, wide - 4);
@@ -26,18 +26,21 @@ function act(i, my) {
   requestAnimationFrame(frame);
 }
 
-// The first go on a phone counts; a later one is marked.
-const old = (() => { try { return localStorage.getItem('achha'); } catch { return null; } })();
 const abc = 'abcdefghijklmnopqrstuvwxyz0123456789', id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => abc[x % 36]).join('');
 const beats = []; let saved = 0;
-// Each "achha" has a short name for its link, so that the link does not give the meaning away.
-const LINKS = 'k7m2 r4tz x9qa p3wd h8vn c5yb j2kf z6rs n4ge t7xc w3hp b9ju f5da y8mk g2nv q6et'.split(' '), sent = STORY[LINKS.indexOf(new URLSearchParams(location.search).get('a'))];
+// Each "achha" has a short name for its link, so that the link does not give the meaning away. After a dash stands the name of a fresh take.
+const LINKS = 'k7m2 r4tz x9qa p3wd h8vn c5yb j2kf z6rs n4ge t7xc w3hp b9ju f5da y8mk g2nv q6et'.split(' '), asked = new URLSearchParams(location.search), [code, freshName] = (asked.get('a') ?? '').split('-'), sent = STORY[LINKS.indexOf(code)];
+const take = ({ wav, shape }) => ({ src: URL.createObjectURL(new Blob([Uint8Array.from(atob(wav), (c) => c.charCodeAt(0))], { type: 'audio/wav' })), shape });
+const gift = sent && freshName ? fetch('/api/act?a=' + encodeURIComponent(freshName)).then((r) => r.json()).then(take).catch(() => null) : null; // if it is gone, the clip of the story says the same
+// Only a first hearing counts: the first go on a phone, and each "achha" somebody sent.
+const mark = (k) => { try { const had = localStorage.getItem(k); localStorage.setItem(k, id); return had; } catch { return null; } };
+let known = asked.has('ours');
 const line = ([hi, en]) => [hi + ' ', el('small', { textContent: en, lang: 'en' })], ASK = line(['यहाँ ‘अच्छा’ का मतलब?', 'What did this one mean?']);
 async function save(tries = 1) {
-  if (beats.length === saved) return; const n = beats.length, body = JSON.stringify({ id, again: !!old, ours: location.search === '?ours', sent: !!sent, beats });
+  if (known || beats.length === saved) return; const n = beats.length, body = JSON.stringify({ id, sent: !!sent, beats });
   for (let k = 0; k < tries; k++) { try { const r = await fetch('/api/answer', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }); if (r.ok) { saved = Math.max(saved, n); return; } } catch {} await sleep(1500 * (k + 1)); }
 }
-addEventListener('pagehide', () => { if (beats.length > saved) save(); });
+addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
 const show = (name) => { for (const p of ['start', 'play', 'end']) $(p).hidden = p !== name; if (name !== 'play') document.body.className = ''; scrollTo(0, 0); };
 function scene(i) {
@@ -51,17 +54,17 @@ function scene(i) {
 const card = (m) => el('button', {}, ...two(MEANINGS[m]));
 const same = (who, m) => STORY.findIndex((s) => s.who === who && s.one === m); // the same voice with another meaning
 
-function ask(i) {
+function ask(i, t = i) {
   const s = scene(i), order = [s.one, ...s.or].map((m) => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); let plays = 0, first = 0, answered = false;
-  const hear = () => play(i, () => { if (answered) return; plays++; first ||= performance.now(); $('choices').classList.remove('off'); }); // no choice before it was really heard
+  const hear = () => play(t, () => { if (answered) return; plays++; first ||= performance.now(); $('choices').classList.remove('off'); }); // no choice before it was really heard
   $('choices').classList.add('off'); $('word').onclick = hear;
   return new Promise((done) => {
     const cards = order.map((m) => { const c = card(m); c.onclick = () => plays && !answered && told(m, c); return c; }); $('choices').replaceChildren(...cards); $('ask').replaceChildren(...ASK); $('next').hidden = true;
     // Now the word shows what it said, and the other cards let the same voice say theirs.
     const told = (got, c) => {
       answered = true; beats.push({ n: i + 1, got, plays, ms: Math.round(performance.now() - first) }); const ok = got === s.one;
-      cards.forEach((k, n) => { const m = order[n]; k.className = m === s.one ? 'is' : k === c ? 'mine' : ''; k.onclick = () => { cards.forEach((x) => x.classList.toggle('says', x === k)); play(same(s.who, m), undefined, true); }; });
-      $('ask').replaceChildren(...line(ok ? ['सही सुना!', 'You heard it right.'] : ['असल में यह था।', 'It was this one.'])); $('word').onclick = () => play(i, undefined, true);
+      cards.forEach((k, n) => { const m = order[n]; k.className = m === s.one ? 'is' : k === c ? 'mine' : ''; k.onclick = () => { cards.forEach((x) => x.classList.toggle('says', x === k)); play(m === s.one ? t : same(s.who, m), undefined, $('word')); }; });
+      $('ask').replaceChildren(...line(ok ? ['सही सुना!', 'You heard it right.'] : ['असल में यह था।', 'It was this one.'])); $('word').onclick = () => play(t, undefined, $('word'));
       $('next').hidden = false; $('next').onclick = done; $('next').focus({ preventScroll: true }); $('word').onclick();
     };
     sleep(1300).then(() => { if (!plays && !answered) hear(); });
@@ -71,10 +74,12 @@ function ask(i) {
 $('beads').append(...STORY.map(() => el('li')));
 $('go').onclick = async () => {
   sound.src = '/clips/0.mp3'; sound.play().catch(() => {}); // a moment of silence inside the tap: from here on a phone lets the clips start by themselves
-  try { localStorage.setItem('achha', id); } catch {}
-  show('play');
-  if (sent) { $('count').hidden = $('beads').hidden = true; await ask(STORY.indexOf(sent)); save(4); turn++; sound.pause(); return location.assign('/'); }
-  for (let i = 0; i < STORY.length; i++) { await ask(i); if (i % 5 === 4) save(); }
+  if (mark(sent ? 'achha ' + asked.get('a') : 'achha')) known = true;
+  if (sent) {
+    const i = STORY.indexOf(sent), t = await Promise.race([gift, sleep(4000)]) ?? i; if (t === i) { try { if (localStorage.getItem('achha')) known = true; } catch {} } // this clip was in the story
+    show('play'); $('count').hidden = $('beads').hidden = true; await ask(i, t); await Promise.race([save(2), sleep(1500)]); return location.assign('/');
+  }
+  show('play'); for (let i = 0; i < STORY.length; i++) await ask(i);
   turn++; sound.pause(); save(4); end();
 };
 
@@ -85,27 +90,52 @@ function end() {
   $('list').replaceChildren(...STORY.map((s, i) => { const b = beats[i], ok = b.got === s.one, text = el('span', {}, s.line[0], el('small', { textContent: s.line[1], lang: 'en' }), el('em', { textContent: 'अच्छा = ' + MEANINGS[s.one][0] }), el('small', { textContent: MEANINGS[s.one][1], lang: 'en' }));
     if (!ok) text.append(el('span', { className: 'no', textContent: 'तुमने सुना: ' + MEANINGS[b.got][0] }));
     const row = el('button', { className: s.who, onclick: () => play(i) }); row.innerHTML = PLAY; row.append(text); return el('li', {}, row); }));
-  show('end');
+  show('end'); fetch('/api/heard').then((r) => r.json()).then(crowd).catch(() => {});
+}
+
+// What people heard: each bar is everybody who heard this voice say it, the coloured part is those who heard it as it was meant.
+function crowd({ people, said }) {
+  if (!people) return; const part = (n, of, className, m) => el('i', { className, style: 'flex-grow:' + n, textContent: n / of > .08 ? n : '', title: MEANINGS[m].join(' / ') + ': ' + n });
+  $('many').replaceChildren(...line([people + ' लोगों के जवाब। रंगीन हिस्सा: जैसा कहा गया, वैसा ही सुना।', 'Answers from ' + people + (people === 1 ? ' person' : ' people') + '. The coloured part heard it the way it was meant.']));
+  $('bars').replaceChildren(...Object.keys(MEANINGS).map((m) => el('section', {}, el('h3', {}, ...line(MEANINGS[m])), ...Object.keys(NAMES).map((who) => {
+    const heard = said[who][m], of = Object.values(heard).reduce((a, b) => a + b, 0), rest = Object.entries(heard).filter(([k]) => k !== m).sort((a, b) => b[1] - a[1]);
+    const row = el('button', { className: who, onclick: () => play(same(who, m)) }, el('span', { className: 'name' }, ...line(NAMES[who])), el('span', { className: 'bar' }, ...(of ? [[m, heard[m] ?? 0], ...rest].filter(([, n]) => n).map(([k, n]) => part(n, of, k === m ? 'yes' : '', k)) : [])));
+    row.append(el('span', { className: 'rest' }, ...(!of ? line(['अभी किसी ने नहीं सुना', 'Nobody yet']) : rest.length ? rest.flatMap(([k, n]) => [el('span', {}, n + ' ' + MEANINGS[k][0] + ' ', el('small', { textContent: MEANINGS[k][1], lang: 'en' }))]) : [])));
+    return row; }))));
+  $('crowd').hidden = false;
 }
 
 let film = 0;
 $('film').onclick = async () => {
   const my = ++film; show('play'); $('leave').hidden = false; $('count').hidden = $('ask').parentElement.hidden = true;
-  for (let i = 0; i < STORY.length && my === film; i++) { const s = scene(i), c = card(s.one); c.className = 'is new'; c.disabled = true; $('choices').replaceChildren(); $('word').onclick = null; await sleep(1500); if (my !== film) return; await play(i, undefined, true); if (my !== film) return; $('choices').classList.remove('off'); $('choices').replaceChildren(c); await sleep(i === STORY.length - 1 ? 2500 : 1300); }
+  for (let i = 0; i < STORY.length && my === film; i++) { const s = scene(i), c = card(s.one); c.className = 'is new'; c.disabled = true; $('choices').replaceChildren(); $('word').onclick = null; await sleep(1500); if (my !== film) return; await play(i, undefined, $('word')); if (my !== film) return; $('choices').classList.remove('off'); $('choices').replaceChildren(c); await sleep(i === STORY.length - 1 ? 2500 : 1300); }
   if (my === film) $('leave').onclick();
 };
 $('leave').onclick = () => { film++; turn++; sound.pause(); $('leave').hidden = true; $('count').hidden = $('ask').parentElement.hidden = false; show('end'); };
 
-// Send one "achha" to a friend, who has to guess it.
-let voice = 'tara', chosen = -1;
-function desk() {
-  $('voices').replaceChildren(...Object.keys(NAMES).map((v) => el('button', { className: v, ariaPressed: v === voice, textContent: NAMES[v].join(' '), onclick: () => { voice = v; if (chosen >= 0) pick(STORY[chosen].one); else desk(); } })));
-  $('moods').replaceChildren(...Object.keys(MEANINGS).map((m) => { const c = card(m); c.ariaPressed = same(voice, m) === chosen; c.onclick = () => pick(m); return c; }));
-  $('send').disabled = chosen < 0;
+// The player directs: the voice acts a fresh "achha" for the chosen meaning, and a friend has to guess it.
+const HOW = { start: ['चुनो, कैसे कहना है।', 'Choose how it should be said.'], tara: ['तारा तैयार हो रही है…', 'Tara is getting ready…'], kabir: ['कबीर तैयार हो रहा है…', 'Kabir is getting ready…'], fresh: ['अभी-अभी बना, सिर्फ़ तुम्हारे लिए।', 'Made just now, only for you.'],
+  you: ['आज के पाँच नए हो गए। यह कहानी से है।', 'That was your five fresh ones for today. This one is from the story.'], saved: ['नया अभी नहीं बन पाया। यह कहानी से है।', 'No fresh one right now. This one is from the story.'] };
+let voice = 'tara', chosen = -1, own = null, busy = false; const visitor = (() => { try { return localStorage.getItem('achha who') ?? (localStorage.setItem('achha who', id), id); } catch { return id; } })();
+function desk(how) {
+  $('voices').replaceChildren(...Object.keys(NAMES).map((v) => el('button', { className: v, ariaPressed: v === voice, textContent: NAMES[v].join(' '), onclick: () => { if (busy || v === voice) return; voice = v; chosen = -1; desk('start'); } })));
+  $('moods').replaceChildren(...Object.keys(MEANINGS).map((m) => { const c = card(m); c.ariaPressed = same(voice, m) === chosen; c.disabled = busy; c.onclick = () => pick(m); return c; }));
+  $('stage').className = voice + (busy ? ' wait' : ''); $('how').replaceChildren(...line(HOW[how])); $('send').disabled = $('hear').disabled = busy || chosen < 0;
 }
-function pick(m) { chosen = same(voice, m); desk(); play(chosen); }
-desk();
+async function pick(m) {
+  busy = true; chosen = same(voice, m); own = null; desk(voice); $('stage').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); let how = 'fresh';
+  try {
+    const r = await fetch('/api/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: visitor, who: voice, one: m }), signal: AbortSignal.timeout(5000) }), b = await r.json(); // slower than this: the clip of the story steps in
+    if (r.ok) own = { a: b.a, ...take(b) }; else how = b.why === 'you' ? 'you' : 'saved';
+  } catch { how = 'saved'; }
+  busy = false; desk(how); $('hear').onclick();
+}
+$('hear').onclick = () => play(own ?? chosen, undefined, $('hear'));
+desk('start');
 async function share(text, url) { if (navigator.share) { try { await navigator.share({ text, url }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); }
-$('send').onclick = () => share('मैंने तुम्हें एक ‘अच्छा’ भेजा है। सुनो और बताओ, मेरा मतलब क्या था?', location.origin + '/?a=' + LINKS[chosen]);
+$('send').onclick = () => {
+  const a = LINKS[chosen] + (own ? '-' + own.a : ''); if (own) fetch('/api/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ keep: own.a }), keepalive: true }).catch(() => {});
+  mark('achha ' + a); share('मैंने तुम्हें एक ‘अच्छा’ भेजा है। सुनो और बताओ, मेरा मतलब क्या था?', location.origin + '/?a=' + a);
+};
 $('story').onclick = () => share('एक प्रेम कहानी, एक ही शब्द में: अच्छा। सुनो और बताओ मतलब क्या था।', location.origin + '/');
 if (sent) { document.querySelector('.say h1').replaceChildren(...line(['किसी ने तुम्हें एक ‘अच्छा’ भेजा है', 'Somebody sent you one “achha”'])); document.querySelector('.say p').replaceChildren(...line(['सुनो और बताओ, मतलब क्या था। आवाज़ चालू रखो।', 'Listen and tell what it meant. Sound on.'])); $('go').replaceChildren(...line(['सुनो', 'Listen'])); }

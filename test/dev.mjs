@@ -1,8 +1,13 @@
-// local server: the static page, and answers kept in takes/answers for trying
-import http from 'node:http'; import { readFile, writeFile, mkdir } from 'node:fs/promises'; import { clean } from '../lib/answers.js';
-const type = { html: 'text/html; charset=utf-8', js: 'text/javascript', mp3: 'audio/mpeg', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2' };
+// local server: the static page and the real functions of api/; answers and sent takes are kept in takes/store. With --env-file=.env the live voice works too.
+import http from 'node:http'; import { readFile } from 'node:fs/promises';
+const type = { html: 'text/html; charset=utf-8', js: 'text/javascript', mp3: 'audio/mpeg', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', json: 'application/json' }, port = +(process.env.PORT ?? 3000);
 http.createServer(async (req, res) => {
-  const p = new URL(req.url, 'http://x').pathname;
-  if (p === '/api/answer') { let t = ''; for await (const c of req) t += c; const b = clean(JSON.parse(t)); if (!b) return res.writeHead(400).end(); const d = new URL('../takes/answers/', import.meta.url); await mkdir(d, { recursive: true }); await writeFile(new URL(b.id + '.json', d), JSON.stringify(b)); return res.writeHead(204).end(); }
-  try { const b = await readFile(new URL('../public' + (p.endsWith('/') ? p + 'index.html' : p), import.meta.url)); res.writeHead(200, { 'content-type': type[p.split('.').pop()] ?? type.html }).end(b); } catch { res.writeHead(404).end(); }
-}).listen(+(process.env.PORT ?? 3000), () => console.log('http://localhost:' + (process.env.PORT ?? 3000)));
+  const p = new URL(req.url, 'http://x').pathname, api = /^\/api\/(\w+)$/.exec(p)?.[1];
+  try {
+    if (api) {
+      const parts = []; for await (const c of req) parts.push(c); const f = (await import('../api/' + api + '.js'))[req.method];
+      const r = await f(new Request('http://localhost' + req.url, { method: req.method, headers: { 'x-forwarded-for': '1' }, body: parts.length ? Buffer.concat(parts) : undefined })); return res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
+    }
+    const b = await readFile(new URL('../public' + (p.endsWith('/') ? p + 'index.html' : p), import.meta.url)); res.writeHead(200, { 'content-type': type[p.split('.').pop()] ?? type.html }).end(b);
+  } catch (e) { if (api) console.log(e.message); res.writeHead(404).end(); }
+}).listen(port, () => console.log('http://localhost:' + port));

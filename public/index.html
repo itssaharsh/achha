@@ -55,11 +55,17 @@
     <h2>अपना ‘अच्छा’ भेजो <small lang="en">Send your own “achha”</small></h2>
     <p>आवाज़ और मतलब चुनो। दोस्त को सिर्फ़ ‘अच्छा’ सुनाई देगा। <small lang="en">Choose a voice and a meaning. Your friend only hears “achha” and has to guess.</small></p>
     <div id="voices" role="group" aria-label="आवाज़"></div>
+    <div id="stage"><button id="hear" disabled aria-label="फिर से सुनो, hear it again"><b>अच्छा</b></button><p id="how" aria-live="polite"></p></div>
     <div id="moods" role="group" aria-label="मतलब"></div>
     <button id="send" class="big" disabled>दोस्त को भेजो <small lang="en">Send to a friend</small></button>
   </section>
   <h2>तुमने क्या सुना <small lang="en">What you heard</small></h2>
   <ol id="list"></ol>
+  <section id="crowd" hidden>
+    <h2>लोगों ने क्या सुना <small lang="en">What people heard</small></h2>
+    <p id="many"></p>
+    <div id="bars"></div>
+  </section>
 </main>
 <script type="module" src="/listen.js"></script>
 </body>

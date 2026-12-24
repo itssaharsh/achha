@@ -11,6 +11,6 @@ for (let i = 1; i <= 16; i++) {
   await p.click('#choices button');
   if (await p.$('#next')) { await p.waitForSelector('#next:not([hidden])'); await p.waitForTimeout([2, 7, 14].includes(i) ? 1100 : 250); await check('told ' + i); if ([1, 2, 7, 14].includes(i)) await p.screenshot({ path: dir + '/told' + i + '-' + w + '.png' }); await p.click('#next'); }
 }
-await p.waitForSelector('#end:not([hidden])'); await p.waitForTimeout(800); await check('end'); await p.screenshot({ path: dir + '/end-' + w + '.png' }); console.log(await p.textContent('#score'));
+await p.waitForSelector('#end:not([hidden])'); await p.waitForTimeout(800); await check('end'); await p.screenshot({ path: dir + '/end-' + w + '.png' }); console.log(await p.textContent('#score')); if (await p.isVisible('#crowd')) await p.locator('#crowd').screenshot({ path: dir + '/crowd-' + w + '.png' });
 await p.click('#film'); await p.waitForTimeout(4300); await check('film'); await p.screenshot({ path: dir + '/film-' + w + '.png' }); await p.click('#leave');
 console.log([...wide].join('\n') || 'fits the screen everywhere'); await b.close();

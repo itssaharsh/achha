@@ -6,7 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "node test/dev.mjs",
+    "dev": "node --env-file-if-exists=.env test/dev.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
