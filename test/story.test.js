@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { STORY, MEANINGS } from '../public/story.js';
 import { clean } from '../lib/answers.js';
+import { passes } from '../lib/rule.js';
 
 test('each of the 8 meanings is said once by each voice, and has a clip', () => {
   assert.equal(STORY.length, 16);
@@ -19,4 +20,8 @@ test('a real answer passes, and only known fields stay', () => {
 });
 test('nonsense is refused', () => {
   for (const b of [null, {}, { ...good, id: '../x' }, { ...good, beats: [] }, { ...good, beats: [good.beats[0], good.beats[0]] }, { ...good, beats: [{ n: 1, got: 'happy' }] }, { ...good, beats: [{ n: 17, got: 'happy' }] }]) assert.equal(clean(b), null);
+});
+test('a take passes only with five people, 80 percent, and clearly more than the text gives away', () => {
+  assert.ok(passes(4, 5, 0.25)); assert.ok(passes(5, 5, 0.5)); assert.ok(passes(12, 15, 0.5));
+  assert.ok(!passes(4, 4, 0)); assert.ok(!passes(7, 10, 0)); assert.ok(!passes(4, 5, 0.5));
 });
