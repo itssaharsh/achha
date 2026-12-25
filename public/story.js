@@ -1,5 +1,6 @@
 // The story: sixteen times one word. who: who says "achha". line: what the other one says just before. one: what it means; or: two other meanings.
-// In scenes 2, 9 and 13 the line already tells it; in all the others it leads somewhere else, so that nobody can win by reading.
+// In these scenes the line already tells it, so their answers stay out of the chart; in all the others it leads somewhere else, so that nobody can win by reading.
+export const TOLD = [2, 9, 13];
 export const MEANINGS = {
   happy: ['मज़ा आ गया!', 'I’m so happy!'], bored: ['हाँ, सुन लिया। अब बस।', 'Heard it. Enough now.'], doubt: ['सच में? यक़ीन नहीं होता।', 'Really? I don’t believe it.'], angry: ['बहुत ग़ुस्सा आ रहा है!', 'I’m angry!'],
   hurt: ['दिल दुख गया।', 'That hurts.'], secret: ['धीरे! कोई सुन लेगा।', 'Shh! Someone will hear.'], gotit: ['ओह! अब समझ आया।', 'Oh! Now I get it.'], laugh: ['हँसी रुक ही नहीं रही।', 'I can’t stop laughing.'],

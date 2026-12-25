@@ -1,4 +1,4 @@
-// Once, after the listening test: puts its answers into the chart of the page. node --env-file=.env.store scripts/fold.mjs [scenes whose take was changed since, e.g. 3,7] [go]
+// Once, after the listening test: puts its answers into the chart of the page, all 16 scenes, because no line of the test gave the answer away. node --env-file=.env.store scripts/fold.mjs [scenes whose take was changed since, e.g. 3,7] [go]
 import { list, get } from '@vercel/blob';
 import { name } from '../lib/answers.js';
 import { keep } from '../lib/store.js';

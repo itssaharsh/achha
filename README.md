@@ -6,7 +6,7 @@ A love story told in one word. Tara and Kabir are neighbours. Whatever one of th
 
 You hear the word sixteen times, choose what each one meant, and then the whole story plays in one go. Every line has its English beside it.
 
-Then you direct: choose Tara or Kabir and a meaning, and the voice acts a fresh "achha" for you in about a second. Send it to a friend, who hears only the word and has to guess. Every first guess is counted, and the page shows what people heard in each voice and each meaning.
+Then you direct: choose Tara or Kabir and a meaning, and the voice acts a fresh "achha" for you in about a second. Send it to a friend, who hears only the word and has to guess. The page shows what people heard in each voice and each meaning, counted from first guesses. Three scenes whose written line already tells the answer are left out of that count.
 
 ## How the voices are made
 

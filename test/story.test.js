@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { STORY, MEANINGS } from '../public/story.js';
-import { clean, name, tally } from '../lib/answers.js';
+import { clean, forChart, name, tally } from '../lib/answers.js';
 import { take } from '../lib/take.js';
 import { spend, mayWrite } from '../lib/limits.js';
 import { room } from '../lib/store.js';
@@ -51,4 +51,8 @@ test('the store stops by itself at 1,800 uploads in 30 days', () => {
 });
 test('one play is written once', async () => {
   const req = new Request('http://x', { headers: { 'x-forwarded-for': '9' } }); assert.equal(await mayWrite(req, 'play'), true); assert.equal(await mayWrite(req, 'play'), false); assert.equal(await mayWrite(req, 'other'), true);
+});
+test('scenes whose line tells the answer stay out of the chart', () => {
+  const beats = STORY.map((s, i) => ({ n: i + 1, got: s.one })), { said } = tally([name({ id: 'c'.repeat(16), beats: forChart(beats) })]);
+  assert.deepEqual([said.kabir.gotit, said.kabir.secret, said.kabir.angry], [{}, {}, {}]); assert.deepEqual(said.tara.gotit, { gotit: 1 }); assert.equal(forChart(beats).length, 13); assert.equal(forChart([{ n: 2, got: 'gotit' }]).length, 0);
 });
