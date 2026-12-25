@@ -1,4 +1,4 @@
-import { STORY, MEANINGS, NAMES } from './story.js';
+import { STORY, SENT, MEANINGS, NAMES } from './story.js';
 const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const two = ([hi, en], tag = 'span') => [el(tag, { textContent: hi }), el('small', { textContent: en, lang: 'en' })];
@@ -43,7 +43,7 @@ const save = async () => { if (known) return; known = true; const send = () => f
 
 const show = (name) => { for (const p of ['start', 'play', 'end']) $(p).hidden = p !== name; if (name !== 'play') document.body.className = ''; scrollTo(0, 0); };
 function scene(i) {
-  const s = STORY[i]; document.body.className = s.who; $('count').textContent = i + 1 + ' / ' + STORY.length; [...$('beads').children].forEach((b, k) => b.classList.toggle('on', k <= i));
+  const s = (sent && SENT[i + 1]) || STORY[i]; document.body.className = s.who; $('count').textContent = i + 1 + ' / ' + STORY.length; [...$('beads').children].forEach((b, k) => b.classList.toggle('on', k <= i));
   $('where').replaceChildren(s.where[0] + ' ', Object.assign(el('small', { textContent: s.where[1], lang: 'en' })));
   $('line').replaceChildren(el('i', { textContent: NAMES[other[s.who]].join(' ') }), ...two(s.line)); $('word').querySelector('.who').textContent = NAMES[s.who].join(' ');
   for (const x of [$('line'), $('where')]) { x.classList.remove('new'); void x.offsetWidth; x.classList.add('new'); }

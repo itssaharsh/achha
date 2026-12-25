@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { STORY, MEANINGS } from '../public/story.js';
+import { STORY, SENT, MEANINGS } from '../public/story.js';
 import { clean, forChart, name, tally } from '../lib/answers.js';
 import { take } from '../lib/take.js';
 import { spend, mayWrite } from '../lib/limits.js';
@@ -16,7 +16,7 @@ test('each of the 8 meanings is said once by each voice, and has a clip', () => 
 });
 test('three different choices, and never two that sound alike', () => {
   const near = [['happy', 'angry'], ['happy', 'gotit'], ['bored', 'hurt'], ['doubt', 'gotit'], ['doubt', 'happy']];
-  for (const s of STORY) { assert.equal(new Set([s.one, ...s.or]).size, 3); for (const p of near) assert.ok(!(p.includes(s.one) && s.or.some((o) => p.includes(o))), s.line[1]); }
+  for (const s of [...STORY, ...Object.values(SENT)]) { assert.equal(new Set([s.one, ...s.or]).size, 3); for (const p of near) assert.ok(!(p.includes(s.one) && s.or.some((o) => p.includes(o))), s.line[1]); }
 });
 const good = { id: 'abcdefgh12345678', beats: [{ n: 1, got: 'doubt', plays: 1, ms: 900 }] };
 test('a real answer passes, and only known fields stay', () => {
@@ -53,6 +53,8 @@ test('one play is written once', async () => {
   const req = new Request('http://x', { headers: { 'x-forwarded-for': '9' } }); assert.equal(await mayWrite(req, 'play'), true); assert.equal(await mayWrite(req, 'play'), false); assert.equal(await mayWrite(req, 'other'), true);
 });
 test('scenes whose line tells the answer stay out of the chart', () => {
-  const beats = STORY.map((s, i) => ({ n: i + 1, got: s.one })), { said } = tally([name({ id: 'c'.repeat(16), beats: forChart(beats) })]);
-  assert.deepEqual([said.kabir.gotit, said.kabir.secret, said.kabir.angry], [{}, {}, {}]); assert.deepEqual(said.tara.gotit, { gotit: 1 }); assert.equal(forChart(beats).length, 13); assert.equal(forChart([{ n: 2, got: 'gotit' }]).length, 0);
+  const beats = STORY.map((s, i) => ({ n: i + 1, got: s.one })), { said } = tally([name({ id: 'c'.repeat(16), beats: forChart({ beats }) })]);
+  assert.deepEqual([said.kabir.gotit, said.kabir.secret, said.kabir.angry], [{}, {}, {}]); assert.deepEqual(said.tara.gotit, { gotit: 1 }); assert.equal(forChart({ beats }).length, 13);
+  for (const n in SENT) { assert.deepEqual([SENT[n].who, SENT[n].one], [STORY[n - 1].who, STORY[n - 1].one]); assert.notDeepEqual(SENT[n].line, STORY[n - 1].line); } // the same clip after another line
+  const b = { id: 'd'.repeat(16), beats: [{ n: 2, got: 'hurt', plays: 1, ms: 1 }] }; assert.equal(clean(b), null); assert.equal(forChart(clean({ ...b, sent: true })).length, 1); // only a friend is offered this choice, and it counts
 });

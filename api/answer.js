@@ -6,7 +6,7 @@ import { keep } from '../lib/store.js';
 export async function POST(req) {
   const text = await req.text(); let b = null; try { b = text.length < 4000 ? clean(JSON.parse(text)) : null; } catch {}
   if (!b) return new Response('not an answer', { status: 400 });
-  const beats = forChart(b.beats);
+  const beats = forChart(b);
   if (beats.length && !b.ours && !b.again && await mayWrite(req, b.id)) await keep('heard/' + name({ ...b, beats }), { at: new Date().toISOString(), ...b }); // only a first hearing counts
   return new Response(null, { status: 204 });
 }
